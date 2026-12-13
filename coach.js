@@ -371,8 +371,15 @@
     try { sessionStorage.setItem('ch_open', '1'); } catch (e) {}
   }
   function closePanel() { panel.classList.remove('open'); try { sessionStorage.removeItem('ch_open'); } catch (e) {} }
-  btn.addEventListener('click', function () { panel.classList.contains('open') ? closePanel() : openPanel(false); });
-  panel.querySelector('.close').addEventListener('click', closePanel);
+  btn.addEventListener('click', function () {
+    if (panel.classList.contains('open')) { closePanel(); btn.setAttribute('aria-expanded', 'false'); }
+    else { openPanel(false); btn.setAttribute('aria-expanded', 'true'); var ci = panel.querySelector('#ch-in'); if (ci) setTimeout(function () { ci.focus(); }, 30); }
+  });
+  /* a11y: Escape closes the panel and hands focus back to the button; new answers are announced */
+  btn.setAttribute('aria-expanded', panel.classList.contains('open') ? 'true' : 'false');
+  log.setAttribute('aria-live', 'polite');
+  panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePanel(); btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
+  panel.querySelector('.close').addEventListener('click', function () { closePanel(); btn.setAttribute('aria-expanded', 'false'); btn.focus(); });
   buildCls(); refreshSub();
 
   // teaser once per page per session

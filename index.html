@@ -23,8 +23,8 @@
     --panel-2:#141417;
     --bone:#EDEDEA;
     --mute:#8E8E93;
-    --signal:#E5231D;
-    --signal-dim:rgba(229,35,29,.16);
+    --signal:#E7231D;
+    --signal-dim:rgba(231,35,29,.16);
     --line:rgba(237,237,234,.14);
     --display:'Anton',Impact,system-ui,sans-serif;
     --body:'Inter',system-ui,sans-serif;
@@ -141,7 +141,7 @@
   }
   textarea{resize:vertical;min-height:84px}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--signal);box-shadow:0 0 0 3px var(--signal-dim)}
-  input::placeholder,textarea::placeholder{color:#5E5E63}
+  input::placeholder,textarea::placeholder{color:#7A7A80}
   select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
   .hp{position:absolute;left:-9999px}
   .form-foot{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:22px}
@@ -165,7 +165,7 @@
   .foot .wordmark{height:26px;width:auto;opacity:.9}
   .foot a{font-size:14px;text-decoration:none;color:var(--mute);display:block;padding:3px 0}
   .foot a:hover{color:var(--bone)}
-  .copy{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#5E5E63;margin:14px 0 0}
+  .copy{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#7A7A80;margin:14px 0 0}
 
   @media (max-width:900px){
     .levels{grid-template-columns:repeat(3,1fr)}
@@ -189,9 +189,9 @@
   :focus-visible{outline:2px solid var(--signal);outline-offset:3px}
   .navlinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   @media (max-width:560px){.navlinks .navlink{padding:8px 10px;font-size:10px}}
-</style>
+.form-body>.eyebrow,.straight>.eyebrow,#pb-prog .eyebrow,.tpl-head>.eyebrow{color:#F0372F}.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;background:#fff;color:#050506;padding:10px 14px;font:600 14px/1 Inter,system-ui,sans-serif;border-radius:4px;text-decoration:none}.skip-link:focus{top:12px;outline:2px solid #E7231D;outline-offset:2px}video:focus-visible{outline:2px solid #E7231D;outline-offset:3px}</style>
 </head>
-<body data-page="home">
+<body data-page="home"><a class="skip-link" href="#top">Skip to content</a>
 
 <header>
   <div class="wrap bar">
@@ -365,6 +365,7 @@
                 </div>
               </div>
 
+              <label class="check" style="display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:#C9C9C6;line-height:1.5;margin:18px 0 0;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="consent-share" name="consent_share" value="yes" required style="width:18px;height:18px;flex:none;margin-top:2px;accent-color:#E7231D"><span>I am 18 or older, or I am this athlete's parent or legal guardian, or a parent or guardian has agreed to this submission. I agree that InHome may evaluate this athlete and share the film, measurables and resulting scouting report with college and professional football programs, as described in the <a href="/privacy#scouting" style="color:#fff">Privacy Notice</a>.</span></label>
               <div class="form-foot">
                 <button class="btn" type="submit" id="submit-btn">Send my film</button>
                 <p class="fine">Takes about a minute.</p>

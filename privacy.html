@@ -23,8 +23,8 @@
     --panel-2:#141417;
     --bone:#EDEDEA;
     --mute:#8E8E93;
-    --signal:#E5231D;
-    --signal-dim:rgba(229,35,29,.16);
+    --signal:#E7231D;
+    --signal-dim:rgba(231,35,29,.16);
     --line:rgba(237,237,234,.14);
     --display:'Anton',Impact,system-ui,sans-serif;
     --body:'Inter',system-ui,sans-serif;
@@ -141,7 +141,7 @@
   }
   textarea{resize:vertical;min-height:84px}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--signal);box-shadow:0 0 0 3px var(--signal-dim)}
-  input::placeholder,textarea::placeholder{color:#5E5E63}
+  input::placeholder,textarea::placeholder{color:#7A7A80}
   select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
   .hp{position:absolute;left:-9999px}
   .form-foot{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:22px}
@@ -165,7 +165,7 @@
   .foot .wordmark{height:26px;width:auto;opacity:.9}
   .foot a{font-size:14px;text-decoration:none;color:var(--mute);display:block;padding:3px 0}
   .foot a:hover{color:var(--bone)}
-  .copy{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#5E5E63;margin:14px 0 0}
+  .copy{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#7A7A80;margin:14px 0 0}
 
   @media (max-width:900px){
     .levels{grid-template-columns:repeat(3,1fr)}
@@ -278,9 +278,9 @@
   .legal strong{color:var(--bone)}
   .cards.four{grid-template-columns:repeat(2,1fr)}
   @media (max-width:760px){.cards.four{grid-template-columns:1fr}}
-</style>
+.form-body>.eyebrow,.straight>.eyebrow,#pb-prog .eyebrow,.tpl-head>.eyebrow{color:#F0372F}.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;background:#fff;color:#050506;padding:10px 14px;font:600 14px/1 Inter,system-ui,sans-serif;border-radius:4px;text-decoration:none}.skip-link:focus{top:12px;outline:2px solid #E7231D;outline-offset:2px}video:focus-visible{outline:2px solid #E7231D;outline-offset:3px}</style>
 </head>
-<body data-page="privacy">
+<body data-page="privacy"><a class="skip-link" href="#top">Skip to content</a>
 
 <header>
   <div class="wrap bar">
@@ -295,7 +295,7 @@
   <div class="wrap hero">
     <p class="eyebrow">Privacy Notice and Terms of Use</p>
     <h1>what we collect,<br><span class="red">and what we do with it.</span></h1>
-    <p class="lede">This notice covers inhomerecruiting.com, the Parent Playbook, Coach AI and the forms on this site. It is written in plain language on purpose. Last updated November 5, 2026.</p>
+    <p class="lede">This notice covers inhomerecruiting.com, the Parent Playbook, Coach AI and the forms on this site. It is written in plain language on purpose. Last updated December 13, 2026.</p>
   </div>
 
   <section class="closing" style="padding-top:clamp(36px,5vw,60px)">
@@ -307,8 +307,11 @@
 
         <h2>What we collect</h2>
         <p><strong>Information you give us on a form.</strong> When a parent or guardian sets up an athlete's profile, we collect the parent's name, relationship to the athlete, email address and mobile phone number; the athlete's name, graduating class, position, height and weight, high school, city and state, and film link if provided; academic information the parent chooses to share, such as a core-course GPA range and NCAA Eligibility Center status; the athlete's level of college interest; and anything the parent writes in the free-text fields. When a school representative submits a school inquiry, we collect their name, role, school, email, phone and notes.</p>
-        <p><strong>Coach contact information you provide.</strong> If a family requests a temporary access code, we ask for the name, phone number and optionally the email address of the athlete's high school head coach. By providing it, you confirm it is the school's published contact information or that you have the coach's permission to share it. We use it for one purpose: to contact the coach about the InHome High School program.</p>
+        <p><strong>Coach contact information you provide.</strong> If a family requests a temporary access code, we ask for the name, phone number and optionally the email address of the athlete's high school head coach. Any family may also give us the name and phone number of the athlete's trainer. By providing it, you confirm it is the school's published contact information or that you have the coach's permission to share it. We use it for one purpose: to contact the coach about the InHome High School program.</p>
         <p><strong>Information stored in your browser.</strong> The Parent Playbook keeps your progress, quiz results, the athlete's class and position, and any access code you enter in your browser's local storage on your own device. That information stays on the device and is not transmitted to us. Clearing your browser data removes it.</p>
+        <p id="scouting"><strong>Film submitted for scouting.</strong> The Get Scouted form on the home page is different from a parent profile. It collects the athlete's name, graduating class, position, school, city and state, height and weight, film link, contact email and phone, and any notes, so a scout can evaluate the film. The purpose of that form is to share: if the athlete grades out, the film, measurables and scouting report are shared with college and professional football programs on the InHome platform. Where the athlete is under 18, a parent or guardian must agree to the submission. Scouting submissions and evaluations are covered in more detail by the <a href="https://inhomecollegescouts.com/privacy.html">InHome scouting privacy policy</a>, including how to see, correct, stop sharing or delete an evaluation.</p>
+        <p><strong>College staff inquiries.</strong> When a college staff member asks for access, we collect the program, name, role, email, phone, level, positions of need and notes, and use them only to respond and set up access.</p>
+        <p><strong>Purchases.</strong> If you buy the Parent Playbook, the payment is processed by Stripe on its own checkout page. Stripe handles your card details; we receive the purchase record Stripe provides, such as your name, email address and the amount paid, so we can confirm and restore access.</p>
         <p><strong>Information we do not collect.</strong> We do not collect government identification numbers, payment card numbers, or precise location. The Programs Near You feature on the Start page asks your browser for an approximate location to list nearby programs; that request is handled by your browser, you can decline it, and the location is not sent to us or stored.</p>
 
         <h2>How we use it</h2>
@@ -325,8 +328,8 @@
         <p>If you agree to receive text messages from us, we may send messages about the athlete's recruiting, the Parent Playbook and the InHome High School program. Message frequency varies. Message and data rates may apply. Consent to receive texts is not a condition of any purchase. Reply <strong>STOP</strong> to any message to opt out at any time, and <strong>HELP</strong> for help. Carriers are not liable for delayed or undelivered messages. Your mobile information will not be shared with third parties or affiliates for their marketing or promotional purposes.</p>
 
         <h2>Who we share it with</h2>
-        <p><strong>We do not sell your information, and we do not share it with college programs, agents, trainers or recruiting services unless you ask us to.</strong> Submitting a profile does not put an athlete on any college board.</p>
-        <p>We share information only in these cases: with the athlete's own high school when that school holds an InHome High School license; with service providers that host this site and process its forms on our behalf and that are bound to use the information only to provide those services; when required by law or to protect the rights and safety of our users; and with a successor business if Athlete's Inc+ is sold or merged, in which case this notice continues to apply.</p>
+        <p><strong>We do not sell your information. Parent profiles are not shared with college programs, agents, trainers or recruiting services unless you ask us to.</strong> Submitting a parent profile does not put an athlete on any college board. Film submitted through the Get Scouted form is the exception, because sharing it with programs is the reason for that form; see <a href="#scouting">Film submitted for scouting</a>.</p>
+        <p>We share information only in these cases: with the athlete's own high school when that school holds an InHome High School license; with service providers that work on our behalf, namely Netlify (hosting and form processing), Stripe (payments) and Google Fonts (which delivers the site's typefaces and so receives your browser's IP address), each handling it under its own terms to provide its service; when required by law or to protect the rights and safety of our users; and with a successor business if Athlete's Inc+ is sold or merged, in which case this notice continues to apply.</p>
 
         <h2>Children and students</h2>
         <p>The Parent Playbook is written for parents and guardians, and profiles are submitted by a parent or guardian about a high school athlete. We require that the person submitting a profile be the athlete's parent or legal guardian and that the athlete be at least 13 years old. We do not knowingly collect information from children under 13. If you believe we have information about a child under 13, email us and we will delete it. If you are an athlete under 18 and you have reached this site on your own, please have a parent or guardian fill out any form.</p>

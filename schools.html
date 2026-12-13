@@ -23,8 +23,8 @@
     --panel-2:#141417;
     --bone:#EDEDEA;
     --mute:#8E8E93;
-    --signal:#E5231D;
-    --signal-dim:rgba(229,35,29,.16);
+    --signal:#E7231D;
+    --signal-dim:rgba(231,35,29,.16);
     --line:rgba(237,237,234,.14);
     --display:'Anton',Impact,system-ui,sans-serif;
     --body:'Inter',system-ui,sans-serif;
@@ -141,7 +141,7 @@
   }
   textarea{resize:vertical;min-height:84px}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--signal);box-shadow:0 0 0 3px var(--signal-dim)}
-  input::placeholder,textarea::placeholder{color:#5E5E63}
+  input::placeholder,textarea::placeholder{color:#7A7A80}
   select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
   .hp{position:absolute;left:-9999px}
   .form-foot{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:22px}
@@ -165,7 +165,7 @@
   .foot .wordmark{height:26px;width:auto;opacity:.9}
   .foot a{font-size:14px;text-decoration:none;color:var(--mute);display:block;padding:3px 0}
   .foot a:hover{color:var(--bone)}
-  .copy{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#5E5E63;margin:14px 0 0}
+  .copy{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#7A7A80;margin:14px 0 0}
 
   @media (max-width:900px){
     .levels{grid-template-columns:repeat(3,1fr)}
@@ -278,9 +278,9 @@
   .legal strong{color:var(--bone)}
   .cards.four{grid-template-columns:repeat(2,1fr)}
   @media (max-width:760px){.cards.four{grid-template-columns:1fr}}
-</style>
+.form-body>.eyebrow,.straight>.eyebrow,#pb-prog .eyebrow,.tpl-head>.eyebrow{color:#F0372F}.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;background:#fff;color:#050506;padding:10px 14px;font:600 14px/1 Inter,system-ui,sans-serif;border-radius:4px;text-decoration:none}.skip-link:focus{top:12px;outline:2px solid #E7231D;outline-offset:2px}video:focus-visible{outline:2px solid #E7231D;outline-offset:3px}</style>
 </head>
-<body data-page="schools">
+<body data-page="schools"><a class="skip-link" href="#top">Skip to content</a>
 
 <header>
   <div class="wrap bar">
@@ -353,7 +353,7 @@
           <p class="eyebrow">02 / Coach AI</p>
           <h3>A coach in their pocket</h3>
           <p>Coach AI knows the course, the current rules, and your son. Parents ask it the basic questions at 11pm instead of texting the head coach: when can a college call, what counts as a core course, is this camp worth the money, does he need an agent.</p>
-          <p class="fine" style="margin-top:14px">Talks like a coach, not a help desk. Does the small jobs for you. Never speaks for a program.</p>
+          <p class="fine" style="margin-top:14px">Talks like a coach, not a help desk. Points you to the next step. Never speaks for a program.</p>
         </div>
         <div class="card">
           <p class="eyebrow quiet">03 / The read</p>
@@ -371,7 +371,7 @@
         <div>
           <p class="eyebrow">Coach AI</p>
           <h2>Ask it what you'd ask a coach, if you had one who picked up</h2>
-          <p class="section-lede">Coach AI answers from the course, the current NCAA calendar and the eligibility rules, in plain language, and it does the small jobs for you: builds the twelve-month plan for your son's class, drafts the first email he sends, lists the core courses to check with the counselor, reads a camp page or an agent's pitch before you spend a dollar.</p>
+          <p class="section-lede">Coach AI answers from the course, the current NCAA calendar and the eligibility rules, in plain language, and it points you to the right next step: the twelve-month plan for your son's class, the first email he sends, the core courses to check with the counselor, and the questions to ask about any camp or agent's pitch before you spend a dollar.</p>
           <ul class="checklist">
             <li><span class="n">01</span><span>Knows which rules apply to your son's graduating class.</span></li>
             <li><span class="n">02</span><span>Sends anything eligibility-specific to the Eligibility Center and your counselor.</span></li>
@@ -430,7 +430,7 @@
         <div>
           <p class="eyebrow">Agents</p>
           <h2>What an agent is, and the two kinds</h2>
-          <p class="section-lede">Since NIL opened up, parents of good high school players hear from "agents," "marketing reps" and "advisors" early. Most of it is noise. Here is the short version, and Coach AI will read any specific pitch you forward it.</p>
+          <p class="section-lede">Since NIL opened up, parents of good high school players hear from "agents," "marketing reps" and "advisors" early. Most of it is noise. Here is the short version, and Coach AI has the questions to ask about any specific pitch.</p>
           <ul class="checklist">
             <li><span class="n">01</span><span>Whether he needs one is subjective. An agent's value scales with the money actually on the table, and most high schoolers have none signed yet. Be wary of anyone who tells you the answer is always yes.</span></li>
             <li><span class="n">02</span><span>Agents are regulated by state law. In most states an athlete agent has to be registered, and your state's high school association sets whether and how a high school athlete can do NIL at all. Check both before anyone signs anything.</span></li>
@@ -627,7 +627,7 @@
               <div class="consent">
                 <p class="eyebrow quiet" style="margin:0 0 12px">Before you send it</p>
                 <label class="check"><input type="checkbox" id="p-c-guardian" name="consent_guardian" value="yes" required><span>I am the parent or legal guardian of the athlete named above. He is at least 13 years old, and I consent to InHome collecting and using the information on this form about him as described in the <a href="/privacy" target="_blank" rel="noopener">Privacy Notice</a>.</span></label>
-                <label class="check"><input type="checkbox" id="p-c-contact" name="consent_contact" value="yes" required><span>I agree that InHome (Athlete's Inc+) may contact me by phone call, text message and email at the number and address I provided, about my athlete's recruiting, the Parent Playbook and the InHome High School program. Message and data rates may apply. Message frequency varies. Consent to receive texts is not a condition of any purchase. Reply STOP to any text to opt out and HELP for help.</span></label>
+                <label class="check"><input type="checkbox" id="p-c-contact" name="consent_contact" value="yes"><span>Optional. Text me and call me at the mobile number above about my athlete's recruiting, the Parent Playbook and the InHome High School program. Message and data rates may apply. Message frequency varies. Consent is not required to use the Playbook or to make any purchase. Reply STOP to any text to opt out and HELP for help.</span></label><p class="consent-note" style="font-size:13px;line-height:1.5;color:#A9A9AE;margin:4px 0 12px">We will email you about his profile and the Playbook either way, and every email lets you stop further messages.</p>
                 <label class="check contact-consent" hidden><input type="checkbox" id="p-c-coach" name="consent_coach" value="yes"><span>The coach or trainer contact information I provided is published contact information or I have their permission to share it. I understand InHome will contact them only about his recruiting and the InHome program.</span></label>
                 <label class="check"><input type="checkbox" id="p-c-terms" name="consent_terms" value="yes" required><span>I have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Notice and Terms of Use</a>. I understand that InHome is not an agent, does not represent athletes, and that nothing on this site is legal advice, eligibility advice, or a promise of contact from any college program.</span></label>
               </div>
