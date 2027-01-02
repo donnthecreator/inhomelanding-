@@ -42,3 +42,8 @@
   from = "/athlete"
   to = "/athlete.html"
   status = 200
+
+[[redirects]]
+  from = "/prospect"
+  to = "/prospect.html"
+  status = 200
