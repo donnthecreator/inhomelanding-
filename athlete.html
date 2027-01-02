@@ -171,10 +171,9 @@ document.addEventListener('click',function(e){if(e.target.closest('#me'))menu($(
 document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)});
 /* each screen: the boxes it shows, its words, and where its two links go */
 var MODE='code',READY=false,HELD=null,SCREENS={
-  code:{f:['code'],ask:'Enter your access code.',go:'Enter Portal',swap:['Sign in with email instead','signin']},
-  signin:{f:['email','pass'],ask:'Sign in with your email and password.',go:'Sign in',alt:['Forgot password?','forgot'],swap:['First time here? Use your access code','code']},
-  setup:{f:['email','newpass'],ask:'You are in. Create your login so you will not need this code again.',go:'Create my login',swap:['Skip for now','skip']},
-  confirm:{f:['pin'],ask:'Enter the 6 digit code we just emailed you. Check spam too.',go:'Confirm',alt:['Send a new code','setup'],swap:['Skip for now','skip']},
+  code:{f:['code'],ask:'Enter your access code.',go:'Enter Portal',swap:['Back to sign in','signin']},
+  signin:{f:['email','pass'],ask:'Sign in with your email and password.',go:'Sign in',alt:['Forgot password?','forgot'],swap:['I have an access code','code']},
+  setup:{f:['email','newpass'],ask:'Create your login. Use your email and a password you will remember.',go:'Create my login',swap:['','']},
   forgot:{f:['email'],ask:'Enter your email and we will send you a reset code.',go:'Email me a code',swap:['Back to sign in','signin']},
   reset:{f:['pin','newpass'],ask:'If that email is on file, a 6 digit code is on its way. Enter it and choose a new password.',go:'Save and sign in',alt:['Send a new code','forgot'],swap:['Back to sign in','signin']},
   face:{f:[],ask:'',go:'',swap:['Not now','skip']}};
@@ -185,7 +184,7 @@ function mode(m){
   $('show').hidden=s.f.indexOf('pass')<0&&s.f.indexOf('newpass')<0;
   $('newpass').placeholder=m==='reset'?'New password':'Create a password';
   $('ask1').textContent=s.ask;$('go').textContent=s.go;$('err').textContent='';
-  $('swap').textContent=s.swap[0];$('swap').hidden=!READY;
+  $('swap').textContent=s.swap[0];$('swap').hidden=!READY||!s.swap[0];
   $('alt').textContent=s.alt?s.alt[0]:'';$('alt').hidden=!s.alt||!READY;
   if(m==='face')$('ask1').textContent='Want to use '+SCAN+' next time? Your scan stays on this device. InHome never sees it.';
   $('go').hidden=m==='face';$('face').disabled=false;
@@ -222,8 +221,7 @@ function finish(page){
 function keep(v){try{if(v)localStorage.setItem('ih_wait',JSON.stringify(v));else localStorage.removeItem('ih_wait')}catch(e){}}
 function kept(){try{var v=JSON.parse(localStorage.getItem('ih_wait'));return v&&Date.now()-v.at<900000?v:null}catch(e){return null}}
 function go(m){if(m==='skip'){if(MODE==='face')pref(WHO,'no');if(HELD)enter(HELD);else{TICKET='';unlock(false)}return}mode(m);
-  if(m==='confirm')keep({m:m,code:$('code').value,email:$('email').value,at:Date.now()});
-  else if(m==='reset')keep({m:m,email:$('email').value,at:Date.now()});
+  if(m==='reset')keep({m:m,email:$('email').value,at:Date.now()});
   else keep(null);
 $(SCREENS[m].f[0]).focus()}
 async function step(b){
@@ -246,11 +244,21 @@ $('face').addEventListener('click',async function(){
 });
 Promise.all([step({step:'ready'}),canFace]).then(function(a){var d=a[0];CANFACE=!!a[1];if(!d.email)return;READY=true;
   var w=kept(),c=$('code').value;
-  if(w&&SCREENS[w.m]&&(!c||c===w.code)){if(w.code)$('code').value=w.code;$('email').value=w.email;mode(w.m)}
-  else mode(c?'code':'signin')}).catch(function(){});
+  if(c){fromLink();return}
+  if(w&&SCREENS[w.m]){$('email').value=w.email;mode(w.m)}else mode('signin');
+}).catch(function(){});
 $('swap').addEventListener('click',function(){go(SCREENS[MODE].swap[1])});
 $('alt').addEventListener('click',function(){go(SCREENS[MODE].alt[1])});
 $('showbox').addEventListener('change',function(){$('pass').type=$('newpass').type=this.checked?'text':'password'});
+/* an invite link goes straight to making the login, or to sign in if there is one */
+async function fromLink(){
+  $('go').disabled=true;
+  var st={};try{st=await step({step:'status',code:$('code').value})}catch(x){}
+  $('go').disabled=false;
+  if(st.needsEmail){go('setup');return}
+  if(st.known){$('code').value='';mode('signin');$('ask1').textContent='Your login is already set up. Sign in with your email and password.';return}
+  mode('code');unlock(true);
+}
 async function emailIn(){
   var v=function(i){return $(i).value},d;
   $('err').textContent='';$('go').disabled=true;$('go').textContent='One moment...';
@@ -258,8 +266,7 @@ async function emailIn(){
     if(MODE==='signin')d=await step({step:'password',email:v('email'),password:v('pass')});
     else if(MODE==='forgot'){await step({step:'reset',email:v('email')});$('newpass').value='';go('reset')}
     else if(MODE==='reset')d=await step({step:'resetVerify',email:v('email'),password:v('newpass'),pin:v('pin')});
-    else if(MODE==='setup'){await step({step:'link',code:v('code'),email:v('email'),password:v('newpass')});go('confirm')}
-    else{d=await step({step:'linkVerify',code:v('code'),email:v('email'),pin:v('pin')});TICKET=d.ticket;WHO=d.who;keep(null);if(HELD)finish(HELD);else{$('go').disabled=false;await unlock(false)}return}
+    else{d=await step({step:'link',code:v('code'),email:v('email'),password:v('newpass')});d.access=v('code')}
     if(d){$('code').value=d.access;TICKET=d.ticket;WHO=d.who;if(d.reset)try{localStorage.removeItem('ih_face_'+WHO)}catch(e){}return true}
   }catch(x){$('err').textContent=x.message;$('go').textContent=SCREENS[MODE].go}
   finally{$('go').disabled=false}
@@ -277,7 +284,7 @@ async function unlock(typed){
   var page=null;
   try{page=await open_($('code').value.toUpperCase().replace(/[^A-Z0-9]/g,''))}catch(x){}
   $('go').disabled=false;$('go').textContent=SCREENS[MODE].go;
-  if(!page&&typed&&/^\s*\d{6}\s*$/.test($('code').value)){$('err').textContent='That is the 6 digit code from your email. This box is for your access code. Tap your invite link again to start over.';return}
+  if(!page&&typed&&/^\s*\d{6}\s*$/.test($('code').value)){$('err').textContent='That is the 6 digit code from your email. This box is for an access code. Tap Back to sign in, then Forgot password.';return}
   if(!page){$('err').textContent='That code did not work. Check it and try again.';return}
   if(typed&&READY){
     try{var st=await step({step:'status',code:$('code').value});if(st.needsEmail){HELD=page;$('email').value='';$('newpass').value='';go('setup');return}}catch(x){}
