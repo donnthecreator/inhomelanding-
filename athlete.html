@@ -26,6 +26,8 @@ input:focus{outline:none;border-color:#F5F5F5;box-shadow:0 0 0 3px #F5F5F522}
 button{font:600 16px Inter,system-ui,sans-serif;border-radius:0;background:var(--signal);color:#fff;border:0;padding:14px 22px;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
 #go{width:100%;padding:15px;border-radius:0;background:#F5F5F5;color:#0A0A0A;font:600 15px Barlow,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+#email{letter-spacing:.02em;text-transform:none}
+.swap{background:none;color:#B4B4B4;font:500 15px Barlow,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;padding:8px}
 #err{color:#FF7D7D;font-size:13px;min-height:18px}
 .line{margin-top:30px;font-weight:500;font-size:15px;letter-spacing:.02em;color:#B4B4B4;line-height:2.1}
 .inline-i{height:2.05em;width:auto;display:inline-block;vertical-align:baseline;color:#fff;transform-origin:50% 100%}
@@ -49,11 +51,15 @@ body.signed{background:#fff;display:block;padding:0;margin:0}
     <h1>Athlete Portal</h1>
     <div class="tagline">InHome Recruiting Intelligence Data</div>
     <div class="sub">Presented by Athlete's Inc+</div>
-    <div class="sub" style="margin-top:14px">Enter your access code.</div>
+    <div class="sub" id="ask1" style="margin-top:14px">Enter your access code.</div>
     <div class="gate-form">
+      <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" hidden>
+      <input id="pin" type="text" inputmode="numeric" maxlength="6" placeholder="6 DIGIT CODE" aria-label="6 digit code from your email" autocomplete="one-time-code" hidden>
       <input id="code" type="text" placeholder="ACCESS CODE" aria-label="Access code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
       <button id="go">Enter Portal</button>
       <div id="err" role="alert"></div>
+      <button type="button" class="swap" id="resend" hidden>Send a new code</button>
+      <button type="button" class="swap" id="swap" hidden></button>
       <div class="line">The&nbsp;<svg viewBox="0 0 22 73" role="img" aria-label="I" class="inline-i"><path fill-rule="evenodd" fill="currentColor" d="M11 1.2 C11.5 1.2 12 1.4 12.4 1.8 L20.8 9.4 C21.6 10.1 21.7 11.3 21 12.1 C20.3 12.9 19.1 13 18.3 12.3 L11 5.7 L3.7 12.3 C2.9 13 1.7 12.9 1 12.1 C0.3 11.3 0.4 10.1 1.2 9.4 L9.6 1.8 C10 1.4 10.5 1.2 11 1.2 Z M4.2 22.5 C4.2 21.1 5.3 20 6.7 20 H15.3 C16.7 20 17.8 21.1 17.8 22.5 V70.5 C17.8 71.9 16.7 73 15.3 73 H6.7 C5.3 73 4.2 71.9 4.2 70.5 Z M5.2 44 C6.9 40.8 15.1 40.8 16.8 44 C15.1 47.2 6.9 47.2 5.2 44 Z"/></svg>&nbsp;in the sky doesn't lie.</div>
     </div>
   </div>
@@ -156,12 +162,40 @@ document.addEventListener('submit',async function(e){
 function menu(open){var m=$('account'),b=$('me');if(!m||!b)return;m.hidden=!open;b.setAttribute('aria-expanded',open)}
 document.addEventListener('click',function(e){if(e.target.closest('#me'))menu($('account').hidden);else if($('account')&&!e.target.closest('#account'))menu(false)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)});
+var MODE='code',WORDS={
+  code:['Enter your access code.','Enter Portal','Sign in with email instead'],
+  email:['Enter your email. We will send you a sign-in code.','Email me a code','Use my access code instead'],
+  pin:['If that email is on file, a 6 digit code is on its way. Check spam too.','Enter Portal','Use my access code instead']};
+function mode(m){
+  MODE=m;['code','email','pin'].forEach(function(i){$(i).hidden=i!==m;$(i).required=i===m});
+  $('ask1').textContent=WORDS[m][0];$('go').textContent=WORDS[m][1];$('swap').textContent=WORDS[m][2];
+  $('err').textContent='';$('resend').hidden=m!=='pin';
+}
+async function step(b){
+  var r,d;
+  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});d=await r.json()}catch(x){throw new Error('We could not connect. Try again shortly.')}
+  if(!r.ok)throw new Error(d.error||'That did not work. Try again shortly.');
+  return d;
+}
+step({step:'ready'}).then(function(d){if(!d.email)return;$('swap').hidden=false;if(!$('code').value)mode('email');else mode('code')}).catch(function(){});
+$('swap').addEventListener('click',function(){mode(MODE==='code'?'email':'code');$(MODE).focus()});
+$('resend').addEventListener('click',function(){$('pin').value='';mode('email');$('email').focus()});
+async function emailIn(){
+  $('err').textContent='';$('go').disabled=true;$('go').textContent='One moment...';
+  try{
+    if(MODE==='email'){await step({step:'email',email:$('email').value});mode('pin');$('pin').focus()}
+    else{var d=await step({step:'verify',email:$('email').value,pin:$('pin').value});$('code').value=d.access;return true}
+  }catch(x){$('err').textContent=x.message;$('go').textContent=WORDS[MODE][1]}
+  finally{$('go').disabled=false}
+}
 $('gate').addEventListener('submit',async function(e){
   e.preventDefault();
+  if($('go').disabled)return;
+  if(MODE!=='code'&&!await emailIn())return;
   $('err').textContent='';$('go').disabled=true;$('go').textContent='Opening...';
   var page=null;
   try{page=await open_($('code').value.toUpperCase().replace(/[^A-Z0-9]/g,''))}catch(x){}
-  $('go').disabled=false;$('go').textContent='Enter Portal';
+  $('go').disabled=false;$('go').textContent=WORDS[MODE][1];
   if(!page){$('err').textContent='That code did not work. Check it and try again.';return}
   document.body.classList.add('signed');$('book').innerHTML=page;$('gate').hidden=true;$('book').hidden=false;scrollTo(0,0);
   CODE=$('code').value;account(CODE);
