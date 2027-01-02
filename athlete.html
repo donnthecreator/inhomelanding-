@@ -174,7 +174,7 @@ var MODE='code',READY=false,HELD=null,SCREENS={
   code:{f:['code'],ask:'Enter your access code.',go:'Enter Portal',swap:['Sign in with email instead','signin']},
   signin:{f:['email','pass'],ask:'Sign in with your email and password.',go:'Sign in',alt:['Forgot password?','forgot'],swap:['First time here? Use your access code','code']},
   setup:{f:['email','newpass'],ask:'You are in. Create your login so you will not need this code again.',go:'Create my login',swap:['Skip for now','skip']},
-  confirm:{f:['pin'],ask:'We sent a 6 digit code to that email. Check spam too.',go:'Confirm',alt:['Send a new code','setup'],swap:['Skip for now','skip']},
+  confirm:{f:['pin'],ask:'Enter the 6 digit code we just emailed you. Check spam too.',go:'Confirm',alt:['Send a new code','setup'],swap:['Skip for now','skip']},
   forgot:{f:['email'],ask:'Enter your email and we will send you a reset code.',go:'Email me a code',swap:['Back to sign in','signin']},
   reset:{f:['pin','newpass'],ask:'If that email is on file, a 6 digit code is on its way. Enter it and choose a new password.',go:'Save and sign in',alt:['Send a new code','forgot'],swap:['Back to sign in','signin']},
   face:{f:[],ask:'',go:'',swap:['Not now','skip']}};
@@ -217,7 +217,15 @@ function finish(page){
   if(!TICKET||!CANFACE||pref(WHO)){enter(page);return}
   HELD=page;mode('face');warm('faceAddStart',{ticket:TICKET});
 }
-function go(m){if(m==='skip'){if(MODE==='face')pref(WHO,'no');enter(HELD);return}mode(m);$(SCREENS[m].f[0]).focus()}
+/* phones often reload this page while someone is in their mail app, so the
+   screen that waits for a code is kept for 15 minutes and comes back */
+function keep(v){try{if(v)localStorage.setItem('ih_wait',JSON.stringify(v));else localStorage.removeItem('ih_wait')}catch(e){}}
+function kept(){try{var v=JSON.parse(localStorage.getItem('ih_wait'));return v&&Date.now()-v.at<900000?v:null}catch(e){return null}}
+function go(m){if(m==='skip'){if(MODE==='face')pref(WHO,'no');if(HELD)enter(HELD);else{TICKET='';unlock(false)}return}mode(m);
+  if(m==='confirm')keep({m:m,code:$('code').value,email:$('email').value,at:Date.now()});
+  else if(m==='reset')keep({m:m,email:$('email').value,at:Date.now()});
+  else keep(null);
+$(SCREENS[m].f[0]).focus()}
 async function step(b){
   var r,d;
   try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});d=await r.json()}catch(x){throw new Error('We could not connect. Try again shortly.')}
@@ -236,7 +244,10 @@ $('face').addEventListener('click',async function(){
   }
   $('face').disabled=false;
 });
-Promise.all([step({step:'ready'}),canFace]).then(function(a){var d=a[0];CANFACE=!!a[1];if(!d.email)return;READY=true;mode($('code').value?'code':'signin')}).catch(function(){});
+Promise.all([step({step:'ready'}),canFace]).then(function(a){var d=a[0];CANFACE=!!a[1];if(!d.email)return;READY=true;
+  var w=kept(),c=$('code').value;
+  if(w&&SCREENS[w.m]&&(!c||c===w.code)){if(w.code)$('code').value=w.code;$('email').value=w.email;mode(w.m)}
+  else mode(c?'code':'signin')}).catch(function(){});
 $('swap').addEventListener('click',function(){go(SCREENS[MODE].swap[1])});
 $('alt').addEventListener('click',function(){go(SCREENS[MODE].alt[1])});
 $('showbox').addEventListener('change',function(){$('pass').type=$('newpass').type=this.checked?'text':'password'});
@@ -248,7 +259,7 @@ async function emailIn(){
     else if(MODE==='forgot'){await step({step:'reset',email:v('email')});$('newpass').value='';go('reset')}
     else if(MODE==='reset')d=await step({step:'resetVerify',email:v('email'),password:v('newpass'),pin:v('pin')});
     else if(MODE==='setup'){await step({step:'link',code:v('code'),email:v('email'),password:v('newpass')});go('confirm')}
-    else{d=await step({step:'linkVerify',code:v('code'),email:v('email'),password:v('newpass'),pin:v('pin')});TICKET=d.ticket;WHO=d.who;finish(HELD);return}
+    else{d=await step({step:'linkVerify',code:v('code'),email:v('email'),pin:v('pin')});TICKET=d.ticket;WHO=d.who;keep(null);if(HELD)finish(HELD);else{$('go').disabled=false;await unlock(false)}return}
     if(d){$('code').value=d.access;TICKET=d.ticket;WHO=d.who;if(d.reset)try{localStorage.removeItem('ih_face_'+WHO)}catch(e){}return true}
   }catch(x){$('err').textContent=x.message;$('go').textContent=SCREENS[MODE].go}
   finally{$('go').disabled=false}
@@ -266,6 +277,7 @@ async function unlock(typed){
   var page=null;
   try{page=await open_($('code').value.toUpperCase().replace(/[^A-Z0-9]/g,''))}catch(x){}
   $('go').disabled=false;$('go').textContent=SCREENS[MODE].go;
+  if(!page&&typed&&/^\s*\d{6}\s*$/.test($('code').value)){$('err').textContent='That is the 6 digit code from your email. This box is for your access code. Tap your invite link again to start over.';return}
   if(!page){$('err').textContent='That code did not work. Check it and try again.';return}
   if(typed&&READY){
     try{var st=await step({step:'status',code:$('code').value});if(st.needsEmail){HELD=page;$('email').value='';$('newpass').value='';go('setup');return}}catch(x){}
@@ -273,7 +285,7 @@ async function unlock(typed){
   finish(page);
 }
 function enter(page){
-  HELD=null;TICKET='';$('pass').value=$('newpass').value=$('pin').value='';
+  HELD=null;keep(null);TICKET='';$('pass').value=$('newpass').value=$('pin').value='';
   document.body.classList.add('signed');$('book').innerHTML=page;$('gate').hidden=true;$('book').hidden=false;scrollTo(0,0);
   CODE=$('code').value;account(CODE);
 }
