@@ -26,7 +26,10 @@ input:focus{outline:none;border-color:#F5F5F5;box-shadow:0 0 0 3px #F5F5F522}
 button{font:600 16px Inter,system-ui,sans-serif;border-radius:0;background:var(--signal);color:#fff;border:0;padding:14px 22px;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--bone);outline-offset:2px}
 #go{width:100%;padding:15px;border-radius:0;background:#F5F5F5;color:#0A0A0A;font:600 15px Barlow,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
-#email{letter-spacing:.02em;text-transform:none}
+#email,#pass,#newpass{letter-spacing:.02em;text-transform:none}
+#face{width:100%;padding:15px;border:1.5px solid #F5F5F5;background:none;color:#F5F5F5;font:600 15px Barlow,system-ui,sans-serif;letter-spacing:.02em}
+#show{display:flex;align-items:center;gap:8px;color:#B4B4B4;font:500 15px Barlow,system-ui,sans-serif;padding:2px 0 6px}
+#show input{width:18px;height:18px;margin:0;accent-color:#F5F5F5}
 .swap{background:none;color:#B4B4B4;font:500 15px Barlow,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;padding:8px}
 #err{color:#FF7D7D;font-size:13px;min-height:18px}
 .line{margin-top:30px;font-weight:500;font-size:15px;letter-spacing:.02em;color:#B4B4B4;line-height:2.1}
@@ -53,12 +56,16 @@ body.signed{background:#fff;display:block;padding:0;margin:0}
     <div class="sub">Presented by Athlete's Inc+</div>
     <div class="sub" id="ask1" style="margin-top:14px">Enter your access code.</div>
     <div class="gate-form">
-      <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" hidden>
+      <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="username" hidden>
       <input id="pin" type="text" inputmode="numeric" maxlength="6" placeholder="6 DIGIT CODE" aria-label="6 digit code from your email" autocomplete="one-time-code" hidden>
+      <input id="pass" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" maxlength="200" hidden>
+      <input id="newpass" type="password" placeholder="Create a password" aria-label="Create a password, at least 8 characters" autocomplete="new-password" minlength="8" maxlength="200" hidden>
+      <label id="show" hidden><input type="checkbox" id="showbox"> Show password</label>
       <input id="code" type="text" placeholder="ACCESS CODE" aria-label="Access code" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
       <button id="go">Enter Portal</button>
       <div id="err" role="alert"></div>
-      <button type="button" class="swap" id="resend" hidden>Send a new code</button>
+      <button type="button" id="face" hidden>Sign in with Face ID</button>
+      <button type="button" class="swap" id="alt" hidden></button>
       <button type="button" class="swap" id="swap" hidden></button>
       <div class="line">The&nbsp;<svg viewBox="0 0 22 73" role="img" aria-label="I" class="inline-i"><path fill-rule="evenodd" fill="currentColor" d="M11 1.2 C11.5 1.2 12 1.4 12.4 1.8 L20.8 9.4 C21.6 10.1 21.7 11.3 21 12.1 C20.3 12.9 19.1 13 18.3 12.3 L11 5.7 L3.7 12.3 C2.9 13 1.7 12.9 1 12.1 C0.3 11.3 0.4 10.1 1.2 9.4 L9.6 1.8 C10 1.4 10.5 1.2 11 1.2 Z M4.2 22.5 C4.2 21.1 5.3 20 6.7 20 H15.3 C16.7 20 17.8 21.1 17.8 22.5 V70.5 C17.8 71.9 16.7 73 15.3 73 H6.7 C5.3 73 4.2 71.9 4.2 70.5 Z M5.2 44 C6.9 40.8 15.1 40.8 16.8 44 C15.1 47.2 6.9 47.2 5.2 44 Z"/></svg>&nbsp;in the sky doesn't lie.</div>
     </div>
@@ -162,44 +169,116 @@ document.addEventListener('submit',async function(e){
 function menu(open){var m=$('account'),b=$('me');if(!m||!b)return;m.hidden=!open;b.setAttribute('aria-expanded',open)}
 document.addEventListener('click',function(e){if(e.target.closest('#me'))menu($('account').hidden);else if($('account')&&!e.target.closest('#account'))menu(false)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')menu(false)});
-var MODE='code',WORDS={
-  code:['Enter your access code.','Enter Portal','Sign in with email instead'],
-  email:['Enter your email. We will send you a sign-in code.','Email me a code','Use my access code instead'],
-  pin:['If that email is on file, a 6 digit code is on its way. Check spam too.','Enter Portal','Use my access code instead']};
+/* each screen: the boxes it shows, its words, and where its two links go */
+var MODE='code',READY=false,HELD=null,SCREENS={
+  code:{f:['code'],ask:'Enter your access code.',go:'Enter Portal',swap:['Sign in with email instead','signin']},
+  signin:{f:['email','pass'],ask:'Sign in with your email and password.',go:'Sign in',alt:['Forgot password?','forgot'],swap:['First time here? Use your access code','code']},
+  setup:{f:['email','newpass'],ask:'You are in. Create your login so you will not need this code again.',go:'Create my login',swap:['Skip for now','skip']},
+  confirm:{f:['pin'],ask:'We sent a 6 digit code to that email. Check spam too.',go:'Confirm',alt:['Send a new code','setup'],swap:['Skip for now','skip']},
+  forgot:{f:['email'],ask:'Enter your email and we will send you a reset code.',go:'Email me a code',swap:['Back to sign in','signin']},
+  reset:{f:['pin','newpass'],ask:'If that email is on file, a 6 digit code is on its way. Enter it and choose a new password.',go:'Save and sign in',alt:['Send a new code','forgot'],swap:['Back to sign in','signin']},
+  face:{f:[],ask:'',go:'',swap:['Not now','skip']}};
 function mode(m){
-  MODE=m;['code','email','pin'].forEach(function(i){$(i).hidden=i!==m;$(i).required=i===m});
-  $('ask1').textContent=WORDS[m][0];$('go').textContent=WORDS[m][1];$('swap').textContent=WORDS[m][2];
-  $('err').textContent='';$('resend').hidden=m!=='pin';
+  var s=SCREENS[m];MODE=m;
+  ['code','email','pin','pass','newpass'].forEach(function(i){var on=s.f.indexOf(i)>-1;$(i).hidden=!on;$(i).required=on;$(i).disabled=!on});
+  if(s.f.indexOf('pin')>-1)$('pin').value='';
+  $('show').hidden=s.f.indexOf('pass')<0&&s.f.indexOf('newpass')<0;
+  $('newpass').placeholder=m==='reset'?'New password':'Create a password';
+  $('ask1').textContent=s.ask;$('go').textContent=s.go;$('err').textContent='';
+  $('swap').textContent=s.swap[0];$('swap').hidden=!READY;
+  $('alt').textContent=s.alt?s.alt[0]:'';$('alt').hidden=!s.alt||!READY;
+  if(m==='face')$('ask1').textContent='Want to use '+SCAN+' next time? Your scan stays on this device. InHome never sees it.';
+  $('go').hidden=m==='face';$('face').disabled=false;
+  $('face').hidden=!(m==='face'||(m==='signin'&&CANFACE&&pref('any')==='on'));
+  $('face').textContent=(m==='face'?'Turn on ':'Sign in with ')+SCAN;
+  if(m==='signin'&&!$('face').hidden)warm('faceStart',{});
 }
+/* Face ID and fingerprint, through the phone's own passkey support */
+var CANFACE=false,SCAN=/iPhone/.test(navigator.userAgent)?'Face ID':/Macintosh|iPad/.test(navigator.userAgent)?'Touch ID or Face ID':'face or fingerprint',TICKET='',WHO='',WARM=null;
+function pref(k,v){try{if(v)localStorage.setItem('ih_face_'+k,v);return localStorage.getItem('ih_face_'+k)}catch(e){return null}}
+function un64(t){return u8(t.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((t.length+3)%4))}
+function to64(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+/* ask for the options ahead of the tap: Safari wants the scan to follow it directly */
+function warm(name,extra){var at=Date.now();WARM={name:name,at:at,p:step(Object.assign({step:name},extra)).then(function(d){return d.options})};WARM.p.catch(function(){});return WARM.p}
+function options(name,extra){return WARM&&WARM.name===name&&Date.now()-WARM.at<480000?WARM.p:warm(name,extra)}
+async function faceAdd(){
+  var o=await options('faceAddStart',{ticket:TICKET}),k;WARM=null;
+  try{k=await navigator.credentials.create({publicKey:Object.assign({},o,{challenge:un64(o.challenge),user:Object.assign({},o.user,{id:un64(o.user.id)}),excludeCredentials:(o.excludeCredentials||[]).map(function(c){return {type:'public-key',id:un64(c.id)}})})})}
+  catch(x){if(x.name==='InvalidStateError')return;throw x}
+  await step({step:'faceAdd',ticket:TICKET,cred:{id:k.id,rawId:k.id,type:k.type,clientExtensionResults:{},response:{clientDataJSON:to64(k.response.clientDataJSON),attestationObject:to64(k.response.attestationObject)}}});
+}
+async function faceLogin(){
+  var o=await options('faceStart',{});WARM=null;
+  var k=await navigator.credentials.get({publicKey:{challenge:un64(o.challenge),rpId:o.rpId,userVerification:'required',timeout:o.timeout}}),r=k.response;
+  return step({step:'faceLogin',cred:{id:k.id,rawId:k.id,type:k.type,clientExtensionResults:{},response:{clientDataJSON:to64(r.clientDataJSON),authenticatorData:to64(r.authenticatorData),signature:to64(r.signature),userHandle:r.userHandle?to64(r.userHandle):undefined}}});
+}
+/* signed in: offer the scan once per person on this device, or go straight in */
+function finish(page){
+  if(!TICKET||!CANFACE||pref(WHO)){enter(page);return}
+  HELD=page;mode('face');warm('faceAddStart',{ticket:TICKET});
+}
+function go(m){if(m==='skip'){if(MODE==='face')pref(WHO,'no');enter(HELD);return}mode(m);$(SCREENS[m].f[0]).focus()}
 async function step(b){
   var r,d;
   try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});d=await r.json()}catch(x){throw new Error('We could not connect. Try again shortly.')}
   if(!r.ok)throw new Error(d.error||'That did not work. Try again shortly.');
   return d;
 }
-step({step:'ready'}).then(function(d){if(!d.email)return;$('swap').hidden=false;if(!$('code').value)mode('email');else mode('code')}).catch(function(){});
-$('swap').addEventListener('click',function(){mode(MODE==='code'?'email':'code');$(MODE).focus()});
-$('resend').addEventListener('click',function(){$('pin').value='';mode('email');$('email').focus()});
+var canFace=window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function(){return false}):Promise.resolve(false);
+$('face').addEventListener('click',async function(){
+  $('err').textContent='';this.disabled=true;
+  try{
+    if(MODE==='face'){await faceAdd();pref(WHO,'on');pref('any','on');enter(HELD);return}
+    var d=await faceLogin();$('code').value=d.access;await unlock(false);
+  }catch(x){
+    $('err').textContent=x.name==='NotAllowedError'?'No scan went through. Try again'+(MODE==='face'?', or tap Not now.':', or use your password.'):x.message;
+    if(MODE==='signin')warm('faceStart',{});else if(MODE==='face')warm('faceAddStart',{ticket:TICKET});
+  }
+  $('face').disabled=false;
+});
+Promise.all([step({step:'ready'}),canFace]).then(function(a){var d=a[0];CANFACE=!!a[1];if(!d.email)return;READY=true;mode($('code').value?'code':'signin')}).catch(function(){});
+$('swap').addEventListener('click',function(){go(SCREENS[MODE].swap[1])});
+$('alt').addEventListener('click',function(){go(SCREENS[MODE].alt[1])});
+$('showbox').addEventListener('change',function(){$('pass').type=$('newpass').type=this.checked?'text':'password'});
 async function emailIn(){
+  var v=function(i){return $(i).value},d;
   $('err').textContent='';$('go').disabled=true;$('go').textContent='One moment...';
   try{
-    if(MODE==='email'){await step({step:'email',email:$('email').value});mode('pin');$('pin').focus()}
-    else{var d=await step({step:'verify',email:$('email').value,pin:$('pin').value});$('code').value=d.access;return true}
-  }catch(x){$('err').textContent=x.message;$('go').textContent=WORDS[MODE][1]}
+    if(MODE==='signin')d=await step({step:'password',email:v('email'),password:v('pass')});
+    else if(MODE==='forgot'){await step({step:'reset',email:v('email')});$('newpass').value='';go('reset')}
+    else if(MODE==='reset')d=await step({step:'resetVerify',email:v('email'),password:v('newpass'),pin:v('pin')});
+    else if(MODE==='setup'){await step({step:'link',code:v('code'),email:v('email'),password:v('newpass')});go('confirm')}
+    else{d=await step({step:'linkVerify',code:v('code'),email:v('email'),password:v('newpass'),pin:v('pin')});TICKET=d.ticket;WHO=d.who;finish(HELD);return}
+    if(d){$('code').value=d.access;TICKET=d.ticket;WHO=d.who;if(d.reset)try{localStorage.removeItem('ih_face_'+WHO)}catch(e){}return true}
+  }catch(x){$('err').textContent=x.message;$('go').textContent=SCREENS[MODE].go}
   finally{$('go').disabled=false}
 }
 $('gate').addEventListener('submit',async function(e){
   e.preventDefault();
   if($('go').disabled)return;
-  if(MODE!=='code'&&!await emailIn())return;
+  var typed=MODE==='code';
+  if(MODE==='face')return;
+  if(!typed&&!await emailIn())return;
+  await unlock(typed);
+});
+async function unlock(typed){
   $('err').textContent='';$('go').disabled=true;$('go').textContent='Opening...';
   var page=null;
   try{page=await open_($('code').value.toUpperCase().replace(/[^A-Z0-9]/g,''))}catch(x){}
-  $('go').disabled=false;$('go').textContent=WORDS[MODE][1];
+  $('go').disabled=false;$('go').textContent=SCREENS[MODE].go;
   if(!page){$('err').textContent='That code did not work. Check it and try again.';return}
+  if(typed&&READY){
+    try{var st=await step({step:'status',code:$('code').value});if(st.needsEmail){HELD=page;$('email').value='';$('newpass').value='';go('setup');return}}catch(x){}
+  }
+  finish(page);
+}
+function enter(page){
+  HELD=null;TICKET='';$('pass').value=$('newpass').value=$('pin').value='';
   document.body.classList.add('signed');$('book').innerHTML=page;$('gate').hidden=true;$('book').hidden=false;scrollTo(0,0);
   CODE=$('code').value;account(CODE);
-});
+}
+/* an invite link carries the code after #, which browsers never send to a server */
+(function(){var c=decodeURIComponent(location.hash.slice(1)).toUpperCase();if(!/^[A-Z0-9-]{8,40}$/.test(c))return;$('code').value=c;history.replaceState(null,'',location.pathname+location.search)})();
 </script>
 </body>
 </html>
